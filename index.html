@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Delirium Recognition Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE clinical and calm: a survey busy clinicians finish on a phone between jobs
+   IDEA a ward comparison sheet: two patients side by side, each topped by a hospital wristband strip
+   PICTURE the comparison sheet itself, rows aligned so differences can be read across
+   COLOUR white ground, ink-indigo header band, coral wristband for A, sky blue for B
+   TYPE IBM Plex Sans 600 for headings, Plex Sans 400 for text
+   LAYOUT one calm column up to 860px; on phones each attribute label sits above its two values */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101318);--ink:light-dark(#16202a,#e8ecf1);--muted:light-dark(#566271,#a3adba);--line:light-dark(#dde2e8,#2a313b);--panel:light-dark(#f4f6f9,#171c23);--band:light-dark(#1d2b53,#18213f);--bandink:#ffffff;--a:light-dark(#d9503c,#ff7a63);--b:light-dark(#2f78bd,#6fb2f0);--aT:light-dark(#fdece9,#3a1f1b);--bT:light-dark(#e8f1fa,#16283b);--ok:light-dark(#1f7a4d,#5fd39b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.proto{background:var(--panel);border-bottom:1px solid var(--line);padding:8px max(5vw,16px);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.proto b{color:var(--ink);font-weight:600}
+.proto button{font:inherit;font-size:13px;min-height:32px;padding:4px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.proto .sp{flex:1}
+header{background:var(--band);color:var(--bandink);padding:22px max(5vw,16px) 18px}
+.hin{max-width:860px;margin:0 auto}
+header h1{font-size:clamp(22px,3.4vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:600}
+header p{margin:6px 0 0;color:#c9d3ea;font-size:14px}
+.prog{margin-top:14px;display:flex;align-items:center;gap:12px;font-size:13px;color:#c9d3ea}
+.bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .3s}
+main{max-width:860px;margin:0 auto;padding:28px max(5vw,16px) 56px}
+h2{font-size:clamp(21px,2.8vw,26px);line-height:1.15;letter-spacing:-.015em;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h3{font-size:17px;margin:24px 0 8px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+.note{font-size:14px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+label.field{display:block;font-weight:500;margin:18px 0 6px}
+select,input[type=text]{font:inherit;font-size:16px;width:100%;max-width:420px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.opt[aria-pressed=true]{border-color:var(--band);background:var(--band);color:#fff}
+:root[data-theme=dark] .opt[aria-pressed=true]{border-color:#8fa3e0;background:#2b3b72}
+.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-weight:500}
+.check input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--band)}
+.go{font:inherit;font-weight:600;font-size:16px;min-height:48px;padding:10px 22px;border:0;border-radius:8px;background:var(--band);color:#fff;cursor:pointer;margin-top:22px}
+:root[data-theme=dark] .go{background:#3b4f94}
+.go:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.stem{border-left:3px solid var(--line);padding:2px 0 2px 12px;color:var(--muted);font-size:15px;margin-bottom:16px}
+.sheet{display:grid;grid-template-columns:minmax(9em,12.5em) minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.sheet>div{padding:10px 12px;border-top:1px solid var(--line)}
+.sheet .lab{font-size:14px;color:var(--muted);font-weight:500;background:var(--panel)}
+.sheet .v{font-size:15px;border-left:1px solid var(--line)}
+.sheet .hd{border-top:0;padding:0;border-left:1px solid var(--line)}
+.sheet .hd0{border-top:0;background:var(--panel)}
+.band{height:8px}
+.hd .band.A{background:var(--a)}.hd .band.B{background:var(--b)}
+.hd b{display:block;padding:10px 12px 8px;font-size:17px}
+.sheet .v.selA{background:var(--aT)}.sheet .v.selB{background:var(--bT)}
+.pick{display:flex;flex-direction:column;gap:6px}
+.pickbtn{font:inherit;font-weight:600;font-size:15px;min-height:48px;width:100%;border-radius:8px;cursor:pointer;background:var(--bg);color:var(--ink);border:2px solid}
+.pickbtn.A{border-color:var(--a)}.pickbtn.B{border-color:var(--b)}
+.pickbtn.A[aria-pressed=true]{background:var(--a);color:#fff}
+.pickbtn.B[aria-pressed=true]{background:var(--b);color:#fff}
+.fu{margin-top:18px}
+.likert{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 22px}
+.likert .opt{text-align:center;font-size:13px;padding:8px 4px}
+.stmt{font-weight:500;margin:0 0 4px}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;line-height:1.45;max-height:280px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.tag.ok{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.banner{background:light-dark(#fff4d6,#3a3014);color:var(--ink);border-bottom:1px solid var(--line);padding:8px max(5vw,16px);font-size:13px}
+.err{color:var(--a);font-weight:500;margin-top:12px}
+.savenote{font-size:13px;color:var(--muted);margin-top:10px;min-height:1.4em}
+@media(max-width:600px){
+.sheet{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sheet .lab{grid-column:1/-1;font-size:13px;padding:7px 10px 5px}
+.sheet .hd0{display:none}
+.sheet .v{font-size:14px;padding:8px 10px;border-top:0}
+.sheet .v.A{border-left:0}
+.sheet .hd.A{border-left:0}
+.likert{grid-template-columns:minmax(0,1fr)}
+.likert .opt{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="banner" id="banner" hidden></div>
+<div class="proto" id="proto" hidden><b>Preview</b><span id="pmode"></span><span class="sp"></span><span id="blk"></span><button id="skip" type="button">Skip to pairs</button><button id="auto" type="button">Auto-fill answers</button><button id="restart" type="button">Restart</button></div>
+<header><div class="hin"><h1>How do clinicians recognise delirium?</h1><p>A 10-minute survey for doctors, nurses and medical students</p><div class="prog" id="prog" hidden><div class="bar"><i id="barfill" style="width:0"></i></div><span id="progtxt"></span></div></div></header>
+<main id="app"><p class="note">Loading…</p></main>
+<noscript><main><p>This survey needs JavaScript switched on.</p></main></noscript>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Never commit response data
+*.csv
+analysis/output/
+output/
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store

@@ -1,0 +1,10 @@
+// Survey settings. This file is public: only put the Supabase *publishable*
+// (anon) key here, never the secret / service_role key.
+//
+// Leave supabaseUrl empty to run in demo mode (nothing is saved).
+window.SURVEY_CONFIG = {
+  supabaseUrl: "",          // e.g. "https://abcdefghijkl.supabase.co"
+  supabaseKey: "",          // Project Settings -> API Keys -> publishable (or legacy anon) key
+  followUp: true,           // ask the yes/no follow-up after each pair
+  contactEmail: "study-team@example.ac.uk"  // shown on the consent page; replace before launch
+};

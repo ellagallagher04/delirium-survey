@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Survey Progress</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#16202a,#e8ecf1);--muted:light-dark(#566271,#a3adba);--line:light-dark(#dde2e8,#2a313b);--band:light-dark(#1d2b53,#8fa3e0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px max(5vw,16px) 48px}
+h1{font-size:28px;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:17px;margin:28px 0 10px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:18px}
+.big div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.big b{display:block;font-size:clamp(28px,6vw,40px);line-height:1.1}
+.big span{font-size:14px;color:var(--muted)}
+.r{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.track{height:12px;background:color-mix(in srgb,var(--band) 12%,transparent);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--band)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:14px}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+@media(max-width:600px){.r{grid-template-columns:minmax(0,1fr) 3em}.r .track{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<main>
+<h1>Survey progress</h1>
+<p class="note" id="sub">Loading…</p>
+<div class="big"><div><b id="fin">–</b><span>Completed</span></div><div><b id="sta">–</b><span>Started</span></div><div><b id="rate">–</b><span>Completion rate</span></div></div>
+<h2>Completed, by block</h2><div id="blocks"></div>
+<h2>Completed, by specialty</h2><div id="specs"></div>
+<p><button id="refresh" type="button">Refresh</button></p>
+<p class="note">Counts only; preview answers are excluded. Download the full data from the Supabase dashboard.</p>
+</main>
+<script src="config.js"></script>
+<script>
+{
+const CFG = window.SURVEY_CONFIG || {};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const rows = (obj, keys) => {
+  const max = Math.max(1, ...Object.values(obj));
+  return keys.map(k => { const v = obj[k] || 0; return `<div class="r"><span>${esc(k)}</span><div class="track"><i style="width:${100*v/max}%"></i></div><span class="n">${v}</span></div>`; }).join('');
+};
+async function load(){
+  const sub = document.getElementById('sub');
+  if (!CFG.supabaseUrl){ sub.textContent = 'Not connected: add the Supabase details to config.js.'; return; }
+  try {
+    const h = {'Content-Type':'application/json', apikey: CFG.supabaseKey};
+    if (CFG.supabaseKey.startsWith('eyJ')) h.Authorization = 'Bearer ' + CFG.supabaseKey;
+    const r = await fetch(CFG.supabaseUrl.replace(/\/$/,'') + '/rest/v1/rpc/survey_progress', {method:'POST', headers:h, body:'{}'});
+    if (!r.ok) throw new Error(r.status);
+    const p = await r.json();
+    document.getElementById('fin').textContent = p.finished;
+    document.getElementById('sta').textContent = p.started;
+    document.getElementById('rate').textContent = p.started ? Math.round(100*p.finished/p.started) + '%' : '–';
+    const blocks = Object.keys(p.by_block).length ? Object.keys(p.by_block).sort() : ['1','2','3','4'];
+    document.getElementById('blocks').innerHTML = rows(p.by_block, blocks.map(b=>b)).replace(/<span>(\d+)<\/span>/g, '<span>Block $1</span>');
+    const specs = Object.keys(p.by_specialty).sort((a,b)=>p.by_specialty[b]-p.by_specialty[a]);
+    document.getElementById('specs').innerHTML = specs.length ? rows(p.by_specialty, specs) : '<p class="note">No completed responses yet.</p>';
+    sub.textContent = (p.open ? 'Survey open' : 'Survey closed') + ' · updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  } catch(e){ sub.textContent = 'Could not load the counts. Check config.js and your connection.'; }
+}
+document.getElementById('refresh').onclick = load;
+load();
+}
+</script>
+</body>
+</html>
